@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Dashboard - Smart Parking</title>
+    <style>
+        body { font-family: Arial; background: linear-gradient(135deg, #1e1e2f, #2d2d44); color: white; margin: 0; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto 30px; }
+        h1 { color: #00d4ff; }
+        .btn { padding: 10px 20px; background: linear-gradient(135deg, #00d4ff, #0080ff); color: white; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; font-weight: bold; }
+        .btn-danger { background: linear-gradient(135deg, #ff4d4d, #cc0000); }
+        .card { background: rgba(255,255,255,0.05); padding: 25px; border-radius: 15px; margin: 20px auto; max-width: 1200px; border: 1px solid rgba(255,255,255,0.1); }
+        .wallet { font-size: 32px; color: #00ff7f; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #444; }
+        th { color: #00d4ff; }
+        .status-active { color: #00ff7f; }
+        .flash { padding: 10px; border-radius: 5px; margin: 10px auto; max-width: 1200px; background: rgba(0,255,127,0.2); color: #00ff7f; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>👤 Welcome, {{ current_user.name }}</h1>
+        <div>
+            <a href="{{ url_for('book_slot') }}" class="btn">+ Book Slot</a>
+            <a href="{{ url_for('home') }}" class="btn">🏠 Home</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+            <a href="{{ url_for('add_money') }}" class="btn">💰 Add Money</a>
+            <a href="{{ url_for('navigate_to_lot') }}" class="btn" target="_blank">🗺️ Navigate</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>💳 Wallet Balance</h2>
+        <div class="wallet">₹{{ "%.2f"|format(current_user.wallet_balance) }}</div>
+        <p>License Plate: <strong>{{ current_user.license_plate or 'Not Set' }}</strong></p>
+    </div>
+
+    <div class="card">
+        <h2>📋 My Bookings</h2>
+        {% if bookings %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Zone</th>
+                    <th>Start Time</th>
+                    <th>Duration</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>#{{ b.id }}</td>
+                    <td><strong>{{ b.zone }}</strong></td>
+                    <td>{{ b.start_time.strftime('%d-%m-%Y %H:%M') }}</td>
+                    <td>{{ b.duration_hours }} hrs</td>
+                    <td>₹{{ b.amount_paid }}</td>
+                    <td class="status-{{ b.status }}">{{ b.status|upper }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No bookings yet. <a href="{{ url_for('book_slot') }}" style="color: #00d4ff;">Book your first slot!</a></p>
+        {% endif %}
+    </div>
+</body>
+</html>

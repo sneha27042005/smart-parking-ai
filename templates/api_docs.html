@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Documentation - Smart Parking</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial; background: #1e1e2f; color: white; margin: 0; padding: 20px; }
+        h1 { color: #00d4ff; text-align: center; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .endpoint { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; margin: 15px 0; border-left: 4px solid #00d4ff; }
+        .method { display: inline-block; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 14px; margin-right: 10px; }
+        .get { background: #00d4ff; color: #000; }
+        .post { background: #00ff7f; color: #000; }
+        .url { font-family: monospace; font-size: 16px; color: #ffa500; }
+        .desc { color: #aaa; margin-top: 8px; }
+        .response { background: #0a0a1a; padding: 15px; border-radius: 8px; margin-top: 10px; font-family: monospace; font-size: 13px; white-space: pre-wrap; color: #00ff7f; }
+        .nav { text-align: center; margin: 20px 0; }
+        .nav a { color: #00d4ff; text-decoration: none; margin: 0 15px; }
+        h2 { color: #ffa500; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📡 Smart Parking API Documentation</h1>
+        <div class="nav">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('login') }}">👤 User Login</a>
+            <a href="{{ url_for('admin_login') }}">🛡️ Admin</a>
+        </div>
+
+        <h2>🔓 Public Endpoints</h2>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="url">/status</span>
+            <div class="desc">Get real-time parking occupancy status</div>
+            <div class="response">{
+    "available": 3,
+    "occupied": 2,
+    "total": 5,
+    "zones": {
+        "A": {"available": 1, "occupied": 1, "total": 2},
+        "B": {"available": 1, "occupied": 1, "total": 2},
+        "C": {"available": 1, "occupied": 0, "total": 1}
+    }
+}</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="url">/predict</span>
+            <div class="desc">Get parking availability predictions for next 6 hours</div>
+            <div class="response">[
+    {"time": "14:00", "occupied": 4, "available": 1},
+    {"time": "15:00", "occupied": 3, "available": 2},
+    ...
+]</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="url">/occupancy_pattern</span>
+            <div class="desc">Get 24-hour occupancy pattern for today</div>
+            <div class="response">[
+    {"hour": "00:00", "occupied": 1, "available": 4},
+    {"hour": "01:00", "occupied": 0, "available": 5},
+    ...
+]</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="url">/search_time_data</span>
+            <div class="desc">Get search time comparison data (AI vs Baseline)</div>
+            <div class="response">[
+    {"occupancy": "30%", "baseline_sec": 12.3, "ai_sec": 10.1, "reduction_pct": 18.3},
+    {"occupancy": "90%", "baseline_sec": 57.8, "ai_sec": 9.9, "reduction_pct": 82.8}
+]</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="url">/lpr_live</span>
+            <div class="desc">Get latest License Plate Recognition results</div>
+            <div class="response">{
+    "last_detected": [{"text": "MH12AB1234", "confidence": 0.87, "action": "entry"}],
+    "last_update": "14:32:05",
+    "total_detected": 12
+}</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="url">/video_feed</span>
+            <div class="desc">Live MJPEG video stream with detection overlays</div>
+            <div class="response">Returns: multipart/x-mixed-replace MJPEG stream
+Usage: &lt;img src="/video_feed"&gt;</div>
+        </div>
+
+        <h2>🔒 User Endpoints (Login Required)</h2>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <span class="url">/register</span>
+            <div class="desc">Register new user account</div>
+            <div class="response">Form Data: name, email, phone, license_plate, password
+Returns: Redirect to login page</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <span class="url">/login</span>
+            <div class="desc">User login</div>
+            <div class="response">Form Data: email, password
+Returns: Redirect to user dashboard</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <span class="url">/book</span>
+            <div class="desc">Book a parking slot</div>
+            <div class="response">Form Data: zone (A/B/C), duration (hours)
+Rate: Rs.20/hour — deducted from wallet</div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <span class="url">/add_money</span>
+            <div class="desc">Add money to wallet (Mock Payment)</div>
+            <div class="response">Form Data: amount (Rs.10 - Rs.10,000)
+Returns: Updated wallet balance</div>
+        </div>
+
+        <h2>🛡️ Admin Endpoints</h2>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <span class="url">/admin/log_vehicle</span>
+            <div class="desc">Manually log vehicle entry/exit</div>
+            <div class="response">JSON Body: {"plate": "MH12AB1234", "action": "entry", "zone": "A"}
+Returns: {"status": "logged", "id": 1}</div>
+        </div>
+
+        <h2>🛠️ Tech Stack</h2>
+        <div class="endpoint" style="border-color: #00ff7f;">
+            <p><strong>AI/ML:</strong> YOLOv8 (Ultralytics), Scikit-Learn (Random Forest), EasyOCR</p>
+            <p><strong>Backend:</strong> Python 3.12, Flask, Flask-Login, SQLAlchemy</p>
+            <p><strong>Database:</strong> PostgreSQL</p>
+            <p><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Chart.js</p>
+            <p><strong>Computer Vision:</strong> OpenCV, YOLOv8</p>
+        </div>
+    </div>
+</body>
+</html>

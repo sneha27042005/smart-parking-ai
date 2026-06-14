@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: Arial; background: #0a0a1a; color: white; margin: 0; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto 30px; }
+        h1 { color: #ff4d4d; }
+        .btn { padding: 10px 20px; background: linear-gradient(135deg, #ff4d4d, #cc0000); color: white; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; font-weight: bold; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; max-width: 1400px; margin: 0 auto 30px; }
+        .stat-card { background: rgba(255,255,255,0.05); padding: 25px; border-radius: 12px; border-left: 4px solid; }
+        .stat-card.users { border-color: #00d4ff; }
+        .stat-card.bookings { border-color: #00ff7f; }
+        .stat-card.active { border-color: #ffa500; }
+        .stat-card.revenue { border-color: #ff00ff; }
+        .stat-value { font-size: 36px; font-weight: bold; margin: 10px 0; }
+        .stat-label { color: #888; font-size: 14px; text-transform: uppercase; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+        .panel { background: rgba(255,255,255,0.05); padding: 25px; border-radius: 12px; }
+        .panel h2 { color: #00d4ff; margin-top: 0; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; font-size: 14px; }
+        th { color: #00d4ff; }
+        
+        .live-status { background: linear-gradient(135deg, #00d4ff, #0080ff); padding: 20px; border-radius: 12px; max-width: 1400px; margin: 0 auto 20px; }
+        
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ Admin Control Panel</h1>
+        <div>
+            <a href="{{ url_for('home') }}" class="btn">🏠 Public Site</a>
+            <a href="{{ url_for('admin_logout') }}" class="btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="live-status">
+        <h2 style="margin: 0;">🔴 Live Parking Status</h2>
+        <div style="display: flex; gap: 30px; margin-top: 15px;">
+            <div>Available: <strong style="font-size: 24px;">{{ live_status.available }}</strong></div>
+            <div>Occupied: <strong style="font-size: 24px;">{{ live_status.occupied }}</strong></div>
+            <div>Total: <strong style="font-size: 24px;">{{ total_spots }}</strong></div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card users">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value">{{ total_users }}</div>
+        </div>
+        <div class="stat-card bookings">
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value">{{ total_bookings }}</div>
+        </div>
+        <div class="stat-card active">
+            <div class="stat-label">Active Bookings</div>
+            <div class="stat-value">{{ active_bookings }}</div>
+        </div>
+        <div class="stat-card revenue">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">₹{{ "%.0f"|format(total_revenue) }}</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>👥 Recent Users</h2>
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Plate</th></tr></thead>
+                <tbody>
+                    {% for u in recent_users %}
+                    <tr>
+                        <td>{{ u.name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.license_plate or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>📋 Recent Bookings</h2>
+            <table>
+                <thead><tr><th>ID</th><th>Zone</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for b in recent_bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.zone }}</td>
+                        <td>₹{{ b.amount_paid }}</td>
+                        <td>{{ b.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel" style="max-width: 1400px; margin: 20px auto;">
+        <h2>🚗 Vehicle Entry/Exit Logs (LPR)</h2>
+        <table>
+            <thead><tr><th>License Plate</th><th>Action</th><th>Zone</th><th>Time</th><th>Confidence</th></tr></thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td><strong>{{ log.license_plate }}</strong></td>
+                    <td>{{ log.action|upper }}</td>
+                    <td>{{ log.zone or '-' }}</td>
+                    <td>{{ log.timestamp.strftime('%d-%m %H:%M:%S') }}</td>
+                    <td>{{ "%.0f"|format(log.confidence * 100) }}%</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center; color:#888;">No vehicle logs yet. Run LPR script to generate logs.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

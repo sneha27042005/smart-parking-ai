@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Data & models (large files — keep yolov8n.pt tracked if needed)
+data/PKLot.zip
+data/PKLot/
+
+# Generated at runtime (reproducible via run_pipeline.py)
+data/pklot_sample/
+static/charts/*.png
+evaluation_results.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db

@@ -1,0 +1,26 @@
+[
+  {
+    "occupancy": "30%",
+    "baseline_sec": 11.4,
+    "ai_sec": 9.8,
+    "reduction_pct": 14.2
+  },
+  {
+    "occupancy": "50%",
+    "baseline_sec": 15.9,
+    "ai_sec": 10.2,
+    "reduction_pct": 35.8
+  },
+  {
+    "occupancy": "70%",
+    "baseline_sec": 27.9,
+    "ai_sec": 10.1,
+    "reduction_pct": 63.9
+  },
+  {
+    "occupancy": "90%",
+    "baseline_sec": 69.3,
+    "ai_sec": 10.5,
+    "reduction_pct": 84.8
+  }
+]
